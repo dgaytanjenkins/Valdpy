@@ -20,6 +20,7 @@
 
 - [ForceDecks Example](../examples/Vald_forceDecks_Example.ipynb)
 - [Dynamo Example](../examples/Vald_Dynamo_Example.ipynb)
+- [SmartSpeed Example](../examples/Vald_smartspeed_Example.ipynb)
 - [Data Processing](data_processing.md) - Common data analysis patterns
 
 ## Advanced Topics

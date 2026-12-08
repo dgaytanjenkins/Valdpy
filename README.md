@@ -142,8 +142,8 @@ Timing gate system for sprint, agility, and acceleration testing.
 from valdpy import SmartSpeedAPI
 
 ss = SmartSpeedAPI(tenant_id, header)
-tests_df = ss.get_tests_info('01/01/2025')
-results_df = ss.get_test_results(test_id)
+# Start/stop dates (dd/mm/yyyy), max 180 days apart; optional profile_id filter
+tests_df = ss.get_tests_info('14/01/2025', '16/01/2025', profile_id=profile_id)
 ```
 
 ## API Reference
@@ -178,7 +178,7 @@ Complete example notebooks are available in the `examples/` directory:
 - [Dynamo Example](examples/Vald_Dynamo_Example.ipynb)
 - [ForceFrame Example](examples/Vald_forceFrame_Example.ipynb)
 - [NordBord Example](examples/Vald_Nordbord_Example.ipynb)
-- [SmartSpeed Example](examples/Vald_Smartspeed_Example.ipynb)
+- [SmartSpeed Example](examples/Vald_smartspeed_Example.ipynb)
 
 ## Data Processing Examples
 

@@ -103,10 +103,20 @@ class DynamoAPI:
         response = get_call(self.url, self.header, parameters=parameters)
         
         if response != '' and not isinstance(response, int):
-            self.tests_df = pd.DataFrame(response.json()['tests'])
-            return self.tests_df
-        
-        return None
+            print(response.json())
+            self.tests_df = pd.DataFrame(response.json()['items'])
+            if response.json().get('totalPages', 1) > response.json().get('currentPage', 1):
+                for pageNum in range(response.json()['currentPage'] + 1, response.json()['totalPages'] + 1):
+                    parameters['&page='] = str(pageNum)
+                    response = get_call(self.url, self.header, parameters=parameters)
+                    if response == '':
+                        pass
+                    else:
+                        temp_df = pd.DataFrame(response.json()['items'])
+                        self.tests_df = pd.concat([self.tests_df, temp_df], ignore_index=True)
+        else:
+            self.tests_df = pd.DataFrame()
+        return self.tests_df
     
     def get_test_results(self, test_id: str) -> pd.DataFrame:
         """
@@ -125,13 +135,45 @@ class DynamoAPI:
         parameters = {
             '/v2022q2/teams/': self.tenant_id,
             '/tests/': test_id,
-            '/trials': '',
         }
-        
         response = get_call(self.url, self.header, parameters=parameters)
-        
         if response != '' and not isinstance(response, int):
-            self.results_df = pd.DataFrame(response.json())
-            return self.results_df
+            self.results_df = pd.DataFrame(response.json()['repetitions'])
+            self.results_df = self.results_df[(self.results_df['durationSeconds']>1.5) & (self.results_df['maxForceNewtons']>100)]
+            self.results_df.rename(columns={'laterality':'limb','repNo':'rep'},inplace=True)
+            # Sort by testId and original rep before assigning new rep numbers
+            self.results_df = self.results_df.sort_values(['testId', 'rep']).reset_index(drop=True)
+            self.results_df['rep'] = self.results_df.groupby('testId').cumcount() + 1
+        else:
+            self.results_df = pd.DataFrame()
+
+        return self.results_df
+
+    def get_force_trace(self, test_id: str) -> pd.DataFrame:
+        """
+        Get force trace for a specific test.
         
-        return None
+        Parameters
+        ----------
+        test_id : str
+            Test ID
+            
+        Returns
+        -------
+        pd.DataFrame
+            Force trace data
+        """
+        parameters = {
+            '/v2022q2/teams/': self.tenant_id,
+            '/tests/': test_id,
+            '/trace':''
+        }
+        response = get_call(self.url, self.header, parameters=parameters)
+        if response != '' and not isinstance(response, int):
+            self.raw = response.json()
+            self.trace_df = pd.DataFrame(response.json().get('forceTrace', []))
+        else:
+            self.raw = {}
+            self.trace_df = pd.DataFrame()
+
+        return self.trace_df

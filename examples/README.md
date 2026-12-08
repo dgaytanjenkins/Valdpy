@@ -33,7 +33,7 @@ This directory contains Jupyter notebook examples demonstrating how to use VALDP
 - `get_tests_info()` - Get strength test data
 - `get_test_results()` - Force and position metrics
 
-### [Vald_Smartspeed_Example.ipynb](Vald_Smartspeed_Example.ipynb)
+### [Vald_smartspeed_Example.ipynb](Vald_smartspeed_Example.ipynb)
 **Timing gate system** - Shows SmartSpeed API usage for sprint and agility data.
 
 **Key Methods:**

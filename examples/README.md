@@ -12,13 +12,6 @@ This directory contains Jupyter notebook examples demonstrating how to use VALDP
 - `get_test_results()` - Get force metrics for a test
 - `get_force_trace()` - Raw force-time data
 
-### [Vald_Dynamo_Example.ipynb](Vald_Dynamo_Example.ipynb)
-**Jump and power testing** - Shows how to access Dynamo jump data with force-velocity metrics.
-
-**Key Methods:**
-- `get_tests()` - Get tests within a date range
-- `get_test_results()` - Retrieve power output metrics
-
 ### [Vald_forceFrame_Example.ipynb](Vald_forceFrame_Example.ipynb)
 **Advanced force measurement** - Demonstrates ForceFrame API for detailed biomechanical data.
 
@@ -26,7 +19,7 @@ This directory contains Jupyter notebook examples demonstrating how to use VALDP
 - `get_tests_info()` - Query tests by date
 - `get_test_results()` - Access force metrics
 
-### [Vald_Nordbord_Example.ipynb](Vald_Nordbord_Example.ipynb)
+### [Vald_nordbord_Example.ipynb](Vald_nordbord_Example.ipynb)
 **Leg press strength** - Examples using NordBord API for lower body strength assessment.
 
 **Key Methods:**
@@ -86,7 +79,7 @@ auth = ValdAuth(**creds)
 auth.get_token()
 
 # Initialize API client
-fd = ForeDecksAPI(auth.tenant_id, auth.header)
+fd = ForeDecksAPI(auth.tenant_id, auth.headers)
 
 # Retrieve data
 tests = fd.get_tests_info('01/01/2025')

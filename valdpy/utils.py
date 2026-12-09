@@ -33,6 +33,38 @@ def convert_ticks_to_datetime(ticks: float) -> pd.Timestamp:
     return pd.to_datetime(seconds, unit='s', utc=True)
 
 
+def estimate_sampling_frequency(ticks) -> int:
+    """
+    Estimate a device's sampling frequency (Hz) from its trace tick values.
+
+    The tick spacing does not match true .NET ticks (it is off by a factor of ~100),
+    so the rate implied by the mean tick spacing is snapped to the nearest
+    supported bucket: 50, 100, 200, 300 or 400 Hz.
+
+    Parameters
+    ----------
+    ticks : array-like
+        Tick values from a NordBord / ForceFrame force trace
+
+    Returns
+    -------
+    int
+        Estimated sampling frequency in Hz
+    """
+    import numpy as np
+
+    rate = 1e7 / np.mean(np.diff(np.asarray(ticks, dtype=float)))
+    if rate < 100:
+        return 50
+    elif rate < 200:
+        return 100
+    elif rate < 300:
+        return 200
+    elif rate < 400:
+        return 300
+    return 400
+
+
 def read_credentials(filepath: str = 'vald_api_cred.txt') -> Dict[str, str]:
     """
     Read credentials from a JSON file.

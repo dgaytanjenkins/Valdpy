@@ -7,7 +7,7 @@ ForceFrame, NordBord, and SmartSpeed.
 For documentation and examples, visit: https://github.com/dgaytanjenkins/Valdpy
 """
 
-__version__ = "0.1.0"
+__version__ = "0.1.2"
 __author__ = "Danny Gaytan-Jenkins"
 __email__ = "dgaytanj@uoregon.edu"
 

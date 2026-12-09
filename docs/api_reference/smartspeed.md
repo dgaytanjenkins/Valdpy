@@ -8,7 +8,7 @@ from valdpy import ValdAuth, SmartSpeedAPI
 auth = ValdAuth(client_id, client_secret, tenant_id=tenant_id, region='USA')
 auth.get_token()
 
-ss = SmartSpeedAPI(tenant_id=auth.tenant_id, header=auth.header, region='USA')
+ss = SmartSpeedAPI(tenant_id=auth.tenant_id, header=auth.headers, region='USA')
 tests_df = ss.get_tests_info('14/01/2025', '16/01/2025')
 ```
 
@@ -21,7 +21,7 @@ SmartSpeedAPI(tenant_id: str, header: dict, region: str = 'USA')
 | Parameter | Type | Description |
 |---|---|---|
 | `tenant_id` | `str` | VALD tenant ID (`auth.tenant_id`) |
-| `header` | `dict` | Authorization header with Bearer token (`auth.header`) |
+| `header` | `dict` | Authorization header with Bearer token (`auth.headers`) |
 | `region` | `str` | `'USA'`, `'Australia'` or `'Europe'`. Default `'USA'` |
 
 Raises `ValueError` if `region` is not one of the three supported values.

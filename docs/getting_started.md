@@ -3,7 +3,7 @@
 ## Installation
 
 ### Prerequisites
-- Python 3.8 or higher
+- Python 3.10 or higher
 - pip or conda package manager
 
 ### Install from PyPI (Coming Soon)
@@ -80,7 +80,7 @@ from valdpy import ForeDecksAPI
 # Initialize ForceDecks API
 fd = ForeDecksAPI(
     tenant_id=auth.tenant_id,
-    header=auth.header,
+    header=auth.headers,
     region='USA'
 )
 

@@ -2,7 +2,7 @@
 
 A comprehensive Python wrapper for **VALD Performance** APIs, providing easy access to data from ForceDecks, Dynamo, ForceFrame, NordBord, and SmartSpeed testing platforms.
 
-![Python Version](https://img.shields.io/badge/python-3.8%2B-blue)
+![Python Version](https://img.shields.io/badge/python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![Status](https://img.shields.io/badge/status-alpha-yellow)
 
@@ -74,7 +74,7 @@ auth.get_token()
 # Initialize ForceDecks API
 fd = ForeDecksAPI(
     tenant_id=auth.tenant_id,
-    header=auth.header,
+    header=auth.headers,
     region='USA'
 )
 
@@ -121,18 +121,20 @@ from valdpy import ForceFrameAPI
 
 ff = ForceFrameAPI(tenant_id, header)
 tests_df = ff.get_tests_info('01/01/2025')
-results_df = ff.get_test_results(test_id)
+test = ff.get_test_results(test_id)       # dict
+force_df = ff.get_force_trace(test_id)  # DataFrame with time_s
 ```
 
 ### NordBord
-Leg press strength testing platform for lower body strength assessment.
+Hamstring strength testing (Nordic curl) platform for eccentric knee flexor strength.
 
 ```python
 from valdpy import NordBordAPI
 
 nb = NordBordAPI(tenant_id, header)
 tests_df = nb.get_tests_info('01/01/2025')
-results_df = nb.get_test_results(test_id)
+test = nb.get_test_results(test_id)       # dict
+force_df = nb.get_force_trace(test_id)  # DataFrame with time_s
 ```
 
 ### SmartSpeed
@@ -175,9 +177,8 @@ Located in `valdpy.utils`:
 Complete example notebooks are available in the `examples/` directory:
 
 - [ForceDecks Example](examples/Vald_forceDecks_Example.ipynb)
-- [Dynamo Example](examples/Vald_Dynamo_Example.ipynb)
 - [ForceFrame Example](examples/Vald_forceFrame_Example.ipynb)
-- [NordBord Example](examples/Vald_Nordbord_Example.ipynb)
+- [NordBord Example](examples/Vald_nordbord_Example.ipynb)
 - [SmartSpeed Example](examples/Vald_smartspeed_Example.ipynb)
 
 ## Data Processing Examples

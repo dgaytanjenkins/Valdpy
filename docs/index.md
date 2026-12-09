@@ -12,14 +12,15 @@
 - [ForceDecks API](api_reference/forcedecks.md) - Force plate testing
 - [Dynamo API](api_reference/dynamo.md) - Jump/power testing
 - [ForceFrame API](api_reference/forceframe.md) - Advanced force measurement
-- [NordBord API](api_reference/nordbord.md) - Leg press strength
+- [NordBord API](api_reference/nordbord.md) - Hamstring strength (Nordic curl)
 - [SmartSpeed API](api_reference/smartspeed.md) - Timing gate system
 - [Utilities](api_reference/utils.md) - Helper functions
 
 ## Examples
 
 - [ForceDecks Example](../examples/Vald_forceDecks_Example.ipynb)
-- [Dynamo Example](../examples/Vald_Dynamo_Example.ipynb)
+- [ForceFrame Example](../examples/Vald_forceFrame_Example.ipynb)
+- [NordBord Example](../examples/Vald_nordbord_Example.ipynb)
 - [SmartSpeed Example](../examples/Vald_smartspeed_Example.ipynb)
 - [Data Processing](data_processing.md) - Common data analysis patterns
 

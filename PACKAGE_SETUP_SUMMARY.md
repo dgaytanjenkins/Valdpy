@@ -77,7 +77,7 @@ prod/
 
 ### CI/CD
 - ✅ **.github/workflows/tests.yml**: GitHub Actions for automated testing
-  - Tests on Python 3.8-3.11
+  - Tests on Python 3.10-3.12
   - Tests on Linux, macOS, Windows
   - Code formatting with Black
   - Linting with Flake8
@@ -279,7 +279,7 @@ git push -u origin main --force
 ---
 
 **Package Version**: 0.1.0  
-**Python Support**: 3.8+  
+**Python Support**: 3.10+  
 **License**: MIT  
 **Author**: Danny Gaytan-Jenkins  
 **Status**: Ready for GitHub publication ✅

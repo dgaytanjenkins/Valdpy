@@ -14,10 +14,12 @@ from ..configs import Settings
 MAX_DATE_RANGE_DAYS = 180
 
 # Nested JSON columns returned by the tests endpoint that are flattened into the dataframe
-NESTED_COLUMNS = ['runningSummaryFields', 'additionalOptionsFields']
+NESTED_COLUMNS = ["runningSummaryFields", "additionalOptionsFields"]
 
 DATE_PATTERN = r"^([0-2][0-9]|3[01])/(0[1-9]|1[0-2])/([0-9]{4})$"
-DATETIME_PATTERN = r"^([0-2][0-9]|3[01])/(0[1-9]|1[0-2])/([0-9]{4}) ([0-1][0-9]|2[0-3]):([0-5][0-9])$"
+DATETIME_PATTERN = (
+    r"^([0-2][0-9]|3[01])/(0[1-9]|1[0-2])/([0-9]{4}) ([0-1][0-9]|2[0-3]):([0-5][0-9])$"
+)
 
 
 class SmartSpeedAPI:
@@ -34,18 +36,20 @@ class SmartSpeedAPI:
         API region: 'USA', 'Australia', or 'Europe' (default: 'USA')
     """
 
-    def __init__(self, tenant_id: str, header: Dict[str, str], region: str = 'USA'):
+    def __init__(self, tenant_id: str, header: Dict[str, str], region: str = "USA"):
         self.tenant_id = tenant_id
         self.header = header
 
-        if region == 'USA':
-            self.url = 'https://prd-use-api-extsmartspeed.valdperformance.com'
-        elif region == 'Australia':
-            self.url = 'https://prd-aue-api-extsmartspeed.valdperformance.com'
-        elif region == 'Europe':
-            self.url = 'https://prd-euw-api-extsmartspeed.valdperformance.com'
+        if region == "USA":
+            self.url = "https://prd-use-api-extsmartspeed.valdperformance.com"
+        elif region == "Australia":
+            self.url = "https://prd-aue-api-extsmartspeed.valdperformance.com"
+        elif region == "Europe":
+            self.url = "https://prd-euw-api-extsmartspeed.valdperformance.com"
         else:
-            raise ValueError(f"Region '{region}' not supported. Use 'USA', 'Australia', or 'Europe'.")
+            raise ValueError(
+                f"Region '{region}' not supported. Use 'USA', 'Australia', or 'Europe'."
+            )
 
     @staticmethod
     def _parse_date(value: datetime | date | str, end_of_day: bool = False) -> Optional[datetime]:
@@ -83,7 +87,9 @@ class SmartSpeedAPI:
         df = df.reset_index(drop=True)
         for col in NESTED_COLUMNS:
             if col in df.columns:
-                nested = pd.json_normalize(df[col].apply(lambda x: x if isinstance(x, dict) else {}))
+                nested = pd.json_normalize(
+                    df[col].apply(lambda x: x if isinstance(x, dict) else {})
+                )
                 df = pd.concat([df.drop(columns=col), nested], axis=1)
         return df
 
@@ -122,47 +128,54 @@ class SmartSpeedAPI:
         # Parse dates
         start_dt = self._parse_date(start_date)
         if start_dt is None:
-            return 'Start date does not match format - dd/mm/yyyy or dd/mm/yyyy hh:mm, ie 01/01/1900 or 01/01/1900 09:00'
+            return "Start date does not match format - dd/mm/yyyy or dd/mm/yyyy hh:mm, ie 01/01/1900 or 01/01/1900 09:00"
         stop_dt = self._parse_date(stop_date, end_of_day=True)
         if stop_dt is None:
-            return 'Stop date does not match format - dd/mm/yyyy or dd/mm/yyyy hh:mm, ie 01/01/1900 or 01/01/1900 09:00'
+            return "Stop date does not match format - dd/mm/yyyy or dd/mm/yyyy hh:mm, ie 01/01/1900 or 01/01/1900 09:00"
 
         if stop_dt < start_dt:
-            raise ValueError('Stop date must be on or after start date.')
+            raise ValueError("Stop date must be on or after start date.")
         if (stop_dt - start_dt).days >= MAX_DATE_RANGE_DAYS:
-            raise ValueError(f'Start and stop dates must be fewer than {MAX_DATE_RANGE_DAYS} days apart.')
+            raise ValueError(
+                f"Start and stop dates must be fewer than {MAX_DATE_RANGE_DAYS} days apart."
+            )
 
         # Build query string
         query: List[str] = []
         if profile_id:
-            query.append(f'AthleteId={profile_id}')
+            query.append(f"AthleteId={profile_id}")
         if modified_date is not None:
             modified_dt = self._parse_date(modified_date)
             if modified_dt is None:
-                return 'Modified date does not match format - dd/mm/yyyy or dd/mm/yyyy hh:mm, ie 01/01/1900 or 01/01/1900 09:00'
-            query.append('ModifiedFromUtc=' + format_date_to_iso8601(modified_dt, timezone).replace(':', '%3A'))
-        query.append('TestFromUtc=' + format_date_to_iso8601(start_dt, timezone).replace(':', '%3A'))
-        query.append('TestToUtc=' + format_date_to_iso8601(stop_dt, timezone).replace(':', '%3A'))
-        base_query = '?' + '&'.join(query)
+                return "Modified date does not match format - dd/mm/yyyy or dd/mm/yyyy hh:mm, ie 01/01/1900 or 01/01/1900 09:00"
+            query.append(
+                "ModifiedFromUtc="
+                + format_date_to_iso8601(modified_dt, timezone).replace(":", "%3A")
+            )
+        query.append(
+            "TestFromUtc=" + format_date_to_iso8601(start_dt, timezone).replace(":", "%3A")
+        )
+        query.append("TestToUtc=" + format_date_to_iso8601(stop_dt, timezone).replace(":", "%3A"))
+        base_query = "?" + "&".join(query)
 
         def fetch_page(page: int):
             parameters = {
-                '/v1/team/': self.tenant_id,
-                '/tests': f'{base_query}&Page={page}',
+                "/v1/team/": self.tenant_id,
+                "/tests": f"{base_query}&Page={page}",
             }
             return get_call(self.url, self.header, parameters=parameters)
 
         # First page
         response = fetch_page(1)
 
-        if response == '' or isinstance(response, int) or response.status_code not in (200, 204):
-            if 'tests_df' in dir(self):
-                delattr(self, 'tests_df')
-            return 'Get request failed.'
+        if response == "" or isinstance(response, int) or response.status_code not in (200, 204):
+            if "tests_df" in dir(self):
+                delattr(self, "tests_df")
+            return "Get request failed."
         elif response.status_code == 204 or len(response.json()) == 0:
-            if 'tests_df' in dir(self):
-                delattr(self, 'tests_df')
-            return 'No data found.'
+            if "tests_df" in dir(self):
+                delattr(self, "tests_df")
+            return "No data found."
 
         frames = [pd.DataFrame(response.json())]
 
@@ -170,13 +183,13 @@ class SmartSpeedAPI:
         page = 2
         while True:
             response = fetch_page(page)
-            if response == '' or isinstance(response, int):
-                print('Secondary request failed.')
+            if response == "" or isinstance(response, int):
+                print("Secondary request failed.")
                 break
             if response.status_code == 204:
                 break
             if response.status_code != 200:
-                print(f'Secondary request failed. Status: {response.status_code}')
+                print(f"Secondary request failed. Status: {response.status_code}")
                 break
             data = response.json()
             if len(data) == 0:
